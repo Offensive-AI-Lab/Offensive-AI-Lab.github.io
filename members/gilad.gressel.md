@@ -3,6 +3,7 @@ layout: page
 permalink: /gilad.gressel/
 title: "Gilad Gressel"
 description: "Gilad Gressel is a PhD student who focuses on the cyber-security implications of advanced AI systems."
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 <h1 class="member-name">Gilad Gressel</h1>

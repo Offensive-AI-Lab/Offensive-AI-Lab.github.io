@@ -5,6 +5,7 @@ permalink: /contact/
 eyebrow: Get in touch
 description: "Contact the Offensive AI Lab at Ben-Gurion University in Be'er Sheva, Israel, about research, collaborations, or joining the lab."
 lead: "Questions, collaborations, or interested in joining the lab? We'd love to hear from you."
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 For inquiries regarding the `Offensive AI Research Lab`, please contact Dr. Yisroel Mirsky at {% include email.html %}

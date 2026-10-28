@@ -3,6 +3,7 @@ layout: page
 permalink: /lior.yasur/
 title: "Lior Yasur"
 description: "Lior Yasur is a researcher and a master's degree student in the Department of Software and Information Systems Engineering at Ben-Gurion University of the…"
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
  <h1 class="member-name">Lior Yasur</h1>

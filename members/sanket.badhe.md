@@ -3,6 +3,7 @@ layout: page
 permalink: /sanket.badhe/
 title: "Sanket Badhe"
 description: "Sanket Badhe is a researcher in the Offensive AI Lab. He completed his master's degree in data science from Rutgers University."
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
  <h1 class="member-name">Sanket Badhe</h1>

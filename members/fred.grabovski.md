@@ -3,6 +3,7 @@ layout: page
 permalink: /fred.grabovski/
 title: "Fred Grabovski"
 description: "Fred Grabovski is a researcher and a master's degree student in the Department of Software and Information Systems Engineering at Ben-Gurion University of…"
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
  <h1 class="member-name">Fred Grabovski</h1>

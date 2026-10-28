@@ -3,6 +3,7 @@ layout: page
 permalink: /shir.rozenfeld/
 title: "Shir Rozenfeld"
 description: "Shir Rozenfeld is a PhD candidate at the Stein Faculty of Computer and Information Science at Ben-Gurion University of the Negev, researching AGI safety."
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 <h1 class="member-name">Shir Rozenfeld</h1>

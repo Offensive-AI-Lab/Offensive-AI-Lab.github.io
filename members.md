@@ -6,6 +6,7 @@ profile: false  # the folder default (members/) marks profiles; this page is the
 eyebrow: The team
 description: "Meet the Offensive AI Lab at Ben-Gurion University: PI Dr. Yisroel Mirsky and the PhD, MSc, and research students working on AI security and AI safety."
 lead: "The researchers, students, and alumni of the Offensive AI Research Lab."
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 ## Principal Investigator

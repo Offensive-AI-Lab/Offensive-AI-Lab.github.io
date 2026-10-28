@@ -89,6 +89,10 @@ defaults:
       path: "members"
     values:
       profile: true                         # member profiles keep their own simple header
+  - scope:
+      path: "google8ba77203046bf1de.html"
+    values:
+      sitemap: false                        # Search Console verification file: keep it out of the sitemap
 
 # Build settings
 theme: minima

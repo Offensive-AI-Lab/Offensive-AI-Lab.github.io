@@ -5,6 +5,7 @@ permalink: /about/
 eyebrow: Our mission
 description: "What offensive AI is, real-world AI-powered attacks from deepfake fraud to AI-run espionage, and how the Offensive AI Lab at Ben-Gurion University counters them."
 lead: "Why offensive AI matters, and what our lab is doing about it."
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 ## What is Offensive AI?

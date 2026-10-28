@@ -3,6 +3,7 @@ layout: page
 permalink: /tom.badash/
 title: "Tom Badash"
 description: "Tom Badash is a researcher and M.Sc. student in the Department of Software and Information Systems Engineering at Ben-Gurion University of the Negev."
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 <h1 class="member-name">Tom Badash</h1>

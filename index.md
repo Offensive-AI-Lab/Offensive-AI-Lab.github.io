@@ -8,6 +8,7 @@
 layout: home
 title: "Offensive AI & LLM Security Research"
 description: "Offensive AI Lab at Ben-Gurion University researches AI-powered cyberattacks, AI agent security, prompt injection, adversarial machine learning, and LLM safety."
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 <svg id="d3banner"></svg>

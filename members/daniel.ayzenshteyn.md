@@ -3,6 +3,7 @@ layout: page
 permalink: /daniel.ayzenshteyn/
 title: "Daniel Ayzenshteyn"
 description: "Daniel Ayzenshteyn is a researcher and master’s degree student in the Department of Software and Information Systems Engineering at Ben-Gurion University of…"
+last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
 ---
 
  <h1 class="member-name">Daniel Ayzenshteyn</h1>
