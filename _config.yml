@@ -90,6 +90,10 @@ defaults:
     values:
       profile: true                         # member profiles keep their own simple header
   - scope:
+      path: "agent-attribution"
+    values:
+      sitemap: false                        # static project page: listed in sitemap-projects.xml via its _research entry
+  - scope:
       path: "google8ba77203046bf1de.html"
     values:
       sitemap: false                        # Search Console verification file: keep it out of the sitemap

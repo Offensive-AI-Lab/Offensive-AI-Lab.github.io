@@ -1,10 +1,11 @@
 ---
 title: Know Your Agent
 short_title: Know Your Agent
+seo_title: "Know Your Agent: Reconnaissance-Driven Pentesting of AI Agents" # browser tab and Google result title
 subtitle: "Reconnaissance-driven pentesting of AI agents."
 description: "KYA brings the reconnaissance loop of real penetration testing to AI agents: it probes a black-box agent, extracts knowledge about its tools, task, and defenses, and uses that profile to craft far stronger indirect prompt injections. ACSAC 2026."
 date: 2026-08-12 # used for ordering only (newest first)
-last_modified_at: 2026-10-14 # bump when you edit this page (sitemap "last modified" for Google)
+last_modified_at: 2026-12-20 # bump when you edit this page (sitemap "last modified" for Google)
 image: /assets/images/know-your-agent-hero.jpg
 hero_position: right center
 thumb: /assets/images/know-your-agent-thumb.jpg

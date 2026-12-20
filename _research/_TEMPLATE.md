@@ -9,6 +9,7 @@
 
 title: PROJECT NAME                     # big title in the hero and on cards
 short_title: NAME                       # label under the home-page tile (keep it to one or two words)
+seo_title: "NAME: Full Paper or Keyword-Rich Title" # optional: browser tab / Google result title when `title` is a short name
 subtitle: "One-line tagline that says what it does."
 description: "Two-sentence pitch. Used on the /research/ card and as the Google / social-media description."
 date: 2026-01-01                        # ordering only (newest first); never displayed

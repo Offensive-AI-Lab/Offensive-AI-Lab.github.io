@@ -1,10 +1,11 @@
 ---
 title: "Cloak, Honey, Trap"
 short_title: "Cloak, Honey, Trap"
+seo_title: "Cloak, Honey, Trap: Proactive Defenses Against LLM Hacking Agents" # browser tab and Google result title
 subtitle: "Proactive defenses that turn an AI hacking agent's weaknesses against it."
 description: "Cloak, Honey, Trap defends networks against autonomous LLM hacking agents by exploiting their biases, memory limits, and tokenization quirks: cloaking assets, exposing agents with LLM-specific honeytokens, and trapping them in loops or even making them run the defender's code. USENIX Security 2025."
 date: 2025-08-13 # used for ordering only (newest first)
-last_modified_at: 2026-10-14 # bump when you edit this page (sitemap "last modified" for Google)
+last_modified_at: 2026-12-20 # bump when you edit this page (sitemap "last modified" for Google)
 image: /assets/images/cloak-honey-trap-hero.jpg
 hero_position: right center
 thumb: /assets/images/cloak-honey-trap-thumb.jpg

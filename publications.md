@@ -5,7 +5,7 @@ permalink: /publications/
 eyebrow: Papers · Talks · Press
 description: "Papers, talks, and press from the Offensive AI Lab on LLM and AI agent security, prompt injection, deepfakes, and adversarial ML at USENIX, NDSS, and ICLR."
 lead: 'Selected papers, talks, and press coverage from the lab. For a complete, up-to-date list, see Dr. Mirsky&rsquo;s <a href="https://scholar.google.co.il/citations?user=A0LUsmUAAAAJ&amp;hl=en">Google Scholar</a>.'
-last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
+last_modified_at: 2026-12-18 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 {%- comment -%}
@@ -17,6 +17,7 @@ last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via th
 
 ## Academic Articles
 
+- [Who Owns This Agent? Tracing AI Agents Back to Their Owners](https://arxiv.org/abs/2605.16035). Ruben Chocron, Doron Ben Chayim, Eyal Lenga, Gilad Gressel, Alina Oprea, Yisroel Mirsky. USENIX Security 2027. `Rank A*` [Project page &rarr;]({{site.baseurl}}/agent-attribution/)
 - [PRISM: Recovering Instruction Sets from Language Model Activations](https://arxiv.org/pdf/2606.09563). Gilad Gressel, Rahul Pankajakshan, Julia Diament, Efim Hudis, Krishnashree Achuthan, Yisroel Mirsky. EMNLP 2026. `Rank A*` [Project page &rarr;]({{site.baseurl}}/prism/)
 - [Know Your Agent: Reconnaissance-Driven Pentesting of AI Agents](https://arxiv.org/pdf/2607.19837). Or Zion Eliav, Eyal Lenga, Shir Bernstein, Yisroel Mirsky. ACSAC 2026. `Rank A` [Project page &rarr;]({{site.baseurl}}/research/know-your-agent/)
 - [Love, Lies, and Language Models: Investigating AI's Role in Romance-Baiting Scams](https://www.usenix.org/conference/usenixsecurity26/presentation/gressel). Gilad Gressel, Rahul Pankajakshan, Shir Rozenfeld, Ling Li, Ivan Franceschini, Krishnashree Achuthan, Yisroel Mirsky. USENIX Security 2026. `Rank A*` `Runner-up Distinguished Paper Award` [Project page &rarr;]({{site.baseurl}}/love-lies/)

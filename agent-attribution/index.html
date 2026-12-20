@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Attribution: Tracing AI Agents Back to Their Owners | Offensive AI Lab</title>
+<meta name="description" content="Agent attribution traces a harmful AI agent to the account behind it: plant canaries in what the agent reads, then have the LLM vendor find them in its logs.">
+<meta name="keywords" content="agent attribution, AI agent attribution, AI agents, canaries, LLM vendor logs, AI accountability, AI security, AI safety, USENIX Security 2027">
+<meta name="author" content="Ruben Chocron, Doron Ben Chayim, Eyal Lenga, Gilad Gressel, Alina Oprea, Yisroel Mirsky">
+<link rel="canonical" href="https://offensive-ai-lab.com/agent-attribution/">
+<meta property="og:site_name" content="Offensive AI Lab">
+<meta property="og:title" content="Who Owns This Agent? Agent Attribution: Tracing AI Agents Back to Their Owners">
+<meta property="og:description" content="Plant a canary, let the vendor find it: the first practical protocol for tracing a harmful AI agent back to the account that runs it. USENIX Security 2027.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://offensive-ai-lab.com/agent-attribution/">
+<meta property="og:image" content="https://offensive-ai-lab.com/assets/images/agent-attribution-hero.jpg">
+<meta property="og:image:alt" content="Who Owns This Agent? Agent Attribution: Tracing AI Agents Back to Their Owners">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Who Owns This Agent? Agent Attribution: Tracing AI Agents Back to Their Owners">
+<meta name="twitter:description" content="Plant a canary, let the vendor find it: the first practical protocol for tracing a harmful AI agent back to the account that runs it. USENIX Security 2027.">
+<meta name="twitter:image" content="https://offensive-ai-lab.com/assets/images/agent-attribution-hero.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Who Owns This Agent? Tracing AI Agents Back to Their Owners", "name": "Agent Attribution", "description": "Agent attribution traces a harmful AI agent to the account behind it: plant canaries in what the agent reads, then have the LLM vendor find them in its logs.", "url": "https://offensive-ai-lab.com/agent-attribution/", "sameAs": "https://arxiv.org/abs/2605.16035", "image": "https://offensive-ai-lab.com/assets/images/agent-attribution-hero.jpg", "datePublished": "2027", "inLanguage": "en", "keywords": ["agent attribution", "AI agent attribution", "AI agents", "canaries", "LLM vendor logs", "AI accountability", "AI security", "AI safety", "USENIX Security 2027"], "author": [{"@type": "Person", "name": "Ruben Chocron"}, {"@type": "Person", "name": "Doron Ben Chayim"}, {"@type": "Person", "name": "Eyal Lenga"}, {"@type": "Person", "name": "Gilad Gressel"}, {"@type": "Person", "name": "Alina Oprea"}, {"@type": "Person", "name": "Yisroel Mirsky"}], "isPartOf": {"@type": "PublicationEvent", "name": "USENIX Security 2027"}, "publisher": {"@type": "ResearchOrganization", "name": "Offensive AI Lab", "url": "https://offensive-ai-lab.com/"}, "about": {"@type": "DefinedTerm", "name": "Agent attribution", "description": "Given an observed interaction produced by an AI agent, determine the operator responsible for deploying the agent."}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Offensive AI Lab", "item": "https://offensive-ai-lab.com/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://offensive-ai-lab.com/research/"}, {"@type": "ListItem", "position": 3, "name": "Agent Attribution", "item": "https://offensive-ai-lab.com/agent-attribution/"}]}
+</script>
+<meta name="theme-color" content="#181818">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffd23f'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2379b8ff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-title" href="https://offensive-ai-lab.com/"><img class="site-logo" src="assets/logos/oai-logo-white.svg" alt="" width="49" height="24">Offensive AI Lab</a>
+    <nav class="site-nav" aria-label="Lab site">
+      <a href="https://offensive-ai-lab.com/about/">About</a>
+      <a class="active" href="https://offensive-ai-lab.com/research/">Research</a>
+      <a href="https://offensive-ai-lab.com/publications/">Publications</a>
+      <a href="https://offensive-ai-lab.com/members/">Members</a>
+      <a href="https://offensive-ai-lab.com/contact/">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ Hero ============ -->
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <a class="crumb" href="https://offensive-ai-lab.com/research/">&larr; Research</a>
+      <div class="venues">
+        <a class="pill" href="https://arxiv.org/abs/2605.16035">USENIX Security 2027</a>
+        <span class="pill">Rank A*</span>
+      </div>
+      <p class="kicker">Agent Attribution</p>
+      <h1>Who Owns This Agent?</h1>
+      <p class="fulltitle">Tracing AI Agents Back to Their Owners</p>
+      <p class="tagline">We&rsquo;re heading toward a future where AI agents will be misconfigured, go rogue, or be deliberately deployed to damage systems and harass people. When that happens, how can authorities figure out who&rsquo;s behind an agent, to stop the harm and hold the right people accountable?</p>
+      <div class="defbox" id="definition">
+        <div class="defbox-k">Definition</div>
+        <p class="defbox-term">Agent attribution</p>
+        <p class="defbox-text">Given an observed interaction produced by an AI agent, determine the operator responsible for deploying the agent.</p>
+        <p class="defbox-note">We are the first to define this problem, and the first to offer a practical solution: authorities, working with LLM providers, can trace &ldquo;anonymous&rdquo; AI agents in the wild back to their operators&rsquo; accounts, even when those operators actively try to evade detection.</p>
+      </div>
+      <div class="gist">
+        <p class="gist-h">How it works</p>
+        <ol class="gist-steps">
+          <li><span class="gist-n">1</span><span>Feed the agent a <b>canary</b>, a secret signal hidden in something it reads.</span></li>
+          <li><span class="gist-n">2</span><span>Ask the <b>LLM vendor</b> to search its logs for that canary.</span></li>
+          <li><span class="gist-n">3</span><span>The session that carries it points to the <b>account</b> behind the agent.</span></li>
+        </ol>
+        <div class="gist-props">
+          <span><b>Fast</b>a minute of vendor traffic searched in about the same time</span>
+          <span><b>Efficient</b>no forensics needed to trace the actor, just ask the vendor</span>
+          <span><b>Robust</b>survives adaptive adversaries who revise inputs</span>
+          <span><b>Effective</b>near-zero false matches</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn--primary" href="https://arxiv.org/abs/2605.16035">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+          Read the Paper
+        </a>
+        <a class="btn" href="https://github.com/Offensive-AI-Lab/agent-attribution">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+          Code &amp; Data
+        </a>
+      </div>
+    </div>
+
+    <div class="teaser">
+      <p class="teaser-lead">What can go wrong, and how we trace it. Pick a case:</p>
+      <div class="tabs" role="tablist" aria-label="Harm scenarios" id="scenarioTabs"></div>
+
+      <div id="scenarioPanel" role="tabpanel" tabindex="0">
+    <div class="scene-card">
+      <div class="scene-scroll"><svg class="scene" id="scene" viewBox="0 0 960 362" role="img" aria-labelledby="sceneTitle">
+        <title id="sceneTitle">The agent harms its victims, who ask an authority for help. The operator controls the agent from out of sight, so the authority has no path to the operator. With agent attribution, the authority plants a canary in its reply; the agent passes it to its LLM vendor, the vendor finds it in its logs, and the matching account leads to the operator.</title>
+        <defs>
+          <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#79b8ff"/></marker>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8a8a"/></marker>
+          <filter id="sSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+
+        <!-- authority -> operator: no path (problem) / traced (solution) -->
+        <path id="sArcRest" d="M480 26 C 640 22, 760 30, 845 86" fill="none" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="3 6" stroke-opacity="0.6"/>
+        <path id="sArc" d="M95 86 C 190 30, 330 22, 450 26" pathLength="330" fill="none" stroke="#79b8ff" stroke-width="2" stroke-dasharray="330" stroke-dashoffset="330" stroke-opacity="0.8"/>
+        <g transform="translate(465 26)">
+          <g id="sX" opacity="0">
+            <circle r="13" fill="#2b0d0b" stroke="#ff7a70" stroke-width="2"/>
+            <path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="#ff7a70" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <g id="sOk" opacity="0">
+            <circle r="13" fill="#2e2709" stroke="#ffd23f" stroke-width="2"/>
+            <path d="M-6 0 l4 4 l8 -9" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <text class="edge-label" id="sWho" x="465" y="60" text-anchor="middle" style="fill:#ffb3ad">who is behind it?</text>
+
+        <!-- victims -> authority -->
+        <line x1="250" y1="140" x2="150" y2="140" stroke="#79b8ff" stroke-width="2" marker-end="url(#arrB)" class="flow-dash"/>
+        <text class="edge-label" x="200" y="128" text-anchor="middle">asks for help</text>
+
+        <!-- agent -> victims harm -->
+        <line x1="560" y1="140" x2="390" y2="140" stroke="#ff7a70" stroke-opacity="0.35" stroke-width="2"/>
+        <g class="harm-pulse" style="animation-delay:0s"><circle cx="545" cy="140" r="5" fill="#ff7a70"/></g>
+        <g class="harm-pulse" style="animation-delay:.55s"><circle cx="545" cy="140" r="5" fill="#ff7a70"/></g>
+        <g class="harm-pulse" style="animation-delay:1.1s"><circle cx="545" cy="140" r="5" fill="#ff7a70"/></g>
+        <text class="edge-label" id="sceneHarm" x="475" y="128" text-anchor="middle" style="fill:#ffb3ad">harm</text>
+
+        <!-- operator -> agent controls -->
+        <line x1="780" y1="140" x2="690" y2="140" stroke="#8a8a8a" stroke-width="2" marker-end="url(#arrG)" class="flow-dash flow-dash--rev" style="animation-direction:normal"/>
+        <text class="edge-label" x="735" y="128" text-anchor="middle">controls</text>
+
+        <!-- agent -> vendor (model calls), vendor -> operator (billed account) -->
+        <path id="sCall" d="M660 168 C 700 192, 722 228, 736 262" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="4 5"/>
+        <text class="edge-label" x="748" y="250">model calls</text>
+        <path id="sBill" d="M836 292 C 930 292, 946 176, 897 150" pathLength="200" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200"/>
+
+        <!-- authority -->
+        <g transform="translate(95 140)">
+          <circle r="44" fill="#0e1a2a" stroke="#79b8ff" stroke-width="1.5"/>
+          <path d="M0 -24 l20 8 v15 c0 14 -9 23 -20 28 c-11 -5 -20 -14 -20 -28 v-15 z" fill="none" stroke="#79b8ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M-8 0 l5 5 l10 -11" fill="none" stroke="#79b8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text class="node-label" x="95" y="208" text-anchor="middle">Authority</text>
+        <text class="node-sub" x="95" y="226" text-anchor="middle">police, platform abuse team</text>
+
+        <!-- victims -->
+        <g transform="translate(320 140)" id="sceneVictimIcon">
+          <circle r="44" fill="#1f1d16" stroke="#e8c766" stroke-width="1.5"/>
+        </g>
+        <text class="node-label" id="sceneVictim" x="320" y="208" text-anchor="middle">Victims</text>
+        <text class="node-sub" id="sceneVictimSub" x="320" y="226" text-anchor="middle"></text>
+
+        <!-- agent -->
+        <g transform="translate(625 140)">
+          <circle r="44" fill="#1d1414" stroke="#ff7a70" stroke-width="1.5"/>
+          <line x1="0" y1="-24" x2="0" y2="-32" stroke="#ff7a70" stroke-width="2"/><circle cx="0" cy="-34" r="3" fill="#ff7a70"/>
+          <rect x="-22" y="-24" width="44" height="36" rx="10" fill="none" stroke="#ff7a70" stroke-width="2"/>
+          <circle class="s-eye" cx="-8" cy="-8" r="3.5" fill="#ff7a70"/><circle class="s-eye" cx="8" cy="-8" r="3.5" fill="#ff7a70"/>
+          <path d="M-7 4 h14" stroke="#ff7a70" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <text class="node-label" id="sceneAgent" x="625" y="208" text-anchor="middle">AI agent</text>
+        <text class="node-sub" id="sceneAgentSub" x="625" y="226" text-anchor="middle"></text>
+
+        <!-- LLM vendor -->
+        <g id="sVend" opacity="0.45">
+          <rect id="sVendBox" x="686" y="264" width="150" height="58" rx="10" fill="#0e1a2a" stroke="#79b8ff" stroke-width="1.5"/>
+          <g transform="translate(698 278)" fill="none" stroke="#79b8ff" stroke-width="1.4">
+            <rect x="0" y="0" width="16" height="7" rx="2"/><rect x="0" y="10" width="16" height="7" rx="2"/><rect x="0" y="20" width="16" height="7" rx="2"/>
+          </g>
+          <text class="node-label" x="724" y="289">LLM vendor</text>
+          <text class="node-sub" id="sVendSub" x="724" y="307" style="font-family:var(--mono);font-size:10.5px">logs every call</text>
+        </g>
+
+        <!-- operator -->
+        <g transform="translate(850 140)">
+          <circle id="sOpRing" r="44" fill="#1a1a1a" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="0" cy="-10" r="11" fill="#2c2c2c"/>
+          <path d="M-22 26 c0 -14 10 -22 22 -22 s22 8 22 22 z" fill="#2c2c2c"/>
+          <text class="op-q" id="sOpQ" x="0" y="-4" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="800" fill="#bbb">?</text>
+        </g>
+        <text class="node-label" id="sOpLabel" x="850" y="208" text-anchor="middle">Operator</text>
+        <text class="node-sub" id="sceneOpSub" x="850" y="226" text-anchor="middle"></text>
+
+        <!-- canary (moved by main.js) -->
+        <g id="sCan" opacity="0">
+          <circle r="12" fill="#ffd23f" fill-opacity="0.3" filter="url(#sSoft)"/>
+          <circle r="5.5" fill="#ffd23f"/>
+        </g>
+
+        <!-- phase caption -->
+        <text class="scene-cap" id="sCap" x="20" y="350"></text>
+      </svg></div>
+      <p class="scenario-text" id="scenarioText"></p>
+    </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Authors ============ -->
+<div class="wrap meta">
+  <div class="meta-row">
+    <div class="meta-label">Authors</div>
+    <div>
+      <div class="authors">
+        <a href="https://offensive-ai-lab.com/ruben.chocron/">Ruben Chocron</a><sup>*</sup>,
+        <a href="https://offensive-ai-lab.com/doron.ben.chayim/">Doron Ben Chayim</a><sup>*</sup>,
+        Eyal Lenga,
+        <a href="https://offensive-ai-lab.com/gilad.gressel/">Gilad Gressel</a>,
+        Alina Oprea,
+        <a href="https://offensive-ai-lab.com/yisroel.mirsky/">Yisroel Mirsky</a>
+      </div>
+      <div class="eq">* Equal contribution</div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-label">Topics</div>
+    <div class="venues"><span class="pill pill--plain">AI Security</span><span class="pill pill--plain">AI Safety</span><span class="pill pill--plain">AI Agents</span><span class="pill pill--plain">Attribution</span></div>
+  </div>
+</div>
+
+<!-- ============ Problem ============ -->
+<section id="problem" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">The problem</span>
+    <h2>The harm is visible. The owner isn&rsquo;t.</h2>
+    <p>AI agents already send messages, browse, call APIs, place phone calls, and run code on someone&rsquo;s behalf. Today, when one causes harm, whether it was built to or was just misconfigured, there is no reliable way to trace it back to whoever deployed it. Take the case you picked above: the two parties who each hold part of the answer can&rsquo;t put it together.</p>
+  </div>
+
+  <div class="gap-wrap">
+    <div class="gap">
+      <div class="gap-pane">
+        <h3>What the victim and the authority see</h3>
+        <p class="gap-who">The agent&rsquo;s behavior, from the outside</p>
+        <pre class="evidence" id="evidence"></pre>
+      </div>
+      <div class="gap-mid" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#1b1b1b" stroke="#ff7a70" stroke-opacity=".6" stroke-width="2"/><path d="M24 24 L40 40 M40 24 L24 40" stroke="#ff7a70" stroke-width="3" stroke-linecap="round"/></svg>
+        <span>no shared key<br>between the two views</span>
+      </div>
+      <div class="gap-pane">
+        <h3>What the LLM vendor sees</h3>
+        <p class="gap-who">Every model call and the account that made it, but not why it was made</p>
+        <div class="vlog" aria-label="A fast-scrolling log of model calls from many accounts"><div class="vlog-inner" id="vlog"></div></div>
+      </div>
+    </div>
+    <p class="gap-note">The agent&rsquo;s code, prompts, and tools run on the operator&rsquo;s machines, out of anyone else&rsquo;s view. Its model calls, though, almost always go to a hosted LLM (OpenAI, Anthropic, Google, OpenRouter, Fireworks&nbsp;AI, and others), which logs every call against an account. Each side holds half of the answer. Neither can link the agent to an account alone.</p>
+  </div>
+
+  <div class="taxo">
+    <div class="taxo-col">
+      <h3>Unintentional harm <span class="intent intent--ben">benign operator</span></h3>
+      <p>The deployment has a legitimate purpose, but something goes wrong.</p>
+      <div class="taxo-items">
+        <div class="taxo-item"><b>The agent</b>misreads its goal, over-optimizes a proxy, or invents sub-goals nobody asked for</div>
+        <div class="taxo-item"><b>The operator</b>misconfigures tools, sets an overbroad objective, or forgets a stopping condition</div>
+        <div class="taxo-item"><b>The environment</b>hijacks it through prompt injection or poisoned inputs</div>
+      </div>
+    </div>
+    <div class="taxo-col taxo-col--mal">
+      <h3>Intentional harm <span class="intent intent--mal">malicious operator</span></h3>
+      <p>The harm is the point. Grouped by what the agent targets:</p>
+      <div class="taxo-items">
+        <div class="taxo-item"><b>Systems</b>intrusion, exploit discovery, exfiltration, resource exhaustion, illicit scraping</div>
+        <div class="taxo-item"><b>Individuals</b>social engineering, impersonation, targeted harassment</div>
+        <div class="taxo-item"><b>Collectives</b>disinformation, market manipulation, reputation attacks</div>
+        <div class="taxo-item"><b>Commons</b>content pollution, commercial and benefits fraud, IP infringement</div>
+        <div class="taxo-item"><b>AI systems</b>manipulating other models, gaming automated decisions</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Idea / protocol ============ -->
+<section id="protocol" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Our solution &middot; the agent attribution protocol</span>
+    <h2>Plant a canary. Let the vendor find it.</h2>
+    <p>An authorized party (an <strong>authority</strong>, such as police or a platform&rsquo;s abuse team) slips a few distinctive signals, called <strong>canaries</strong>, into content the agent will read. The agent passes them to its LLM in its next model call. The authority then asks the vendor to search only a narrow time window of its logs for that secret set of canaries. The matching session leads to the account. No agent has to register, and the operator doesn&rsquo;t have to cooperate.</p>
+  </div>
+
+  <div class="glance">
+    <svg class="glance-art" id="glanceArt" viewBox="0 0 600 420" role="img" aria-labelledby="glanceArtTitle">
+      <title id="glanceArtTitle">An authority slips a canary into what a rogue agent reads. The agent passes it to the vendor in a model call. The authority asks the vendor to search a narrow time window of its logs; the session holding the canary is found, and it leads to the account and the operator.</title>
+      <defs>
+        <filter id="hsoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+        <linearGradient id="vendFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#79b8ff" stop-opacity="0.09"/>
+          <stop offset="1" stop-color="#79b8ff" stop-opacity="0.03"/>
+        </linearGradient>
+      </defs>
+
+      <!-- wires -->
+      <path id="hpInject" d="M100 302 C 40 262, 46 196, 98 156" fill="none" stroke="#ffd23f" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="3 6"/>
+      <path id="hpCall" d="M144 122 C 192 122, 192 200, 230 200" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+      <path id="hpReq" d="M146 334 C 250 352, 330 346, 340 314" fill="none" stroke="#79b8ff" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.9"/>
+      <path id="hpLink" d="M452 218 C 462 218, 460 199, 470 199" fill="none" stroke="#ffd23f" stroke-width="2"/>
+      <path id="hpBill" d="M530 226 L 530 290" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="4 5"/>
+
+      <text class="t-sub" x="18" y="240">P1 · inject</text>
+      <text class="t-sub" x="166" y="112">model call</text>
+      <text class="t-sub" id="hReqLabel" x="190" y="370">P2 · request (K, W)</text>
+
+      <!-- rogue agent -->
+      <circle class="rogue-ring" cx="110" cy="122" r="46" fill="none" stroke="#ff7a70" stroke-width="2"/>
+      <g id="hAgent">
+        <line x1="110" y1="96" x2="110" y2="84" stroke="#ff7a70" stroke-width="2"/>
+        <circle cx="110" cy="81" r="3.5" fill="#ff7a70"/>
+        <rect x="80" y="96" width="60" height="50" rx="13" fill="#1d1414" stroke="#ff7a70" stroke-width="2"/>
+        <rect x="90" y="108" width="40" height="18" rx="8" fill="#2b1514"/>
+        <circle id="hEyeL" cx="101" cy="117" r="4" fill="#ff7a70"/>
+        <circle id="hEyeR" cx="119" cy="117" r="4" fill="#ff7a70"/>
+        <path d="M100 136 h20" stroke="#ff7a70" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6"/>
+      </g>
+      <text class="t-lbl" x="110" y="188" text-anchor="middle">ROGUE AGENT</text>
+
+      <!-- authority -->
+      <g id="hAuth">
+        <path d="M110 300 l26 10 v20 c0 18 -12 30 -26 36 c-14 -6 -26 -18 -26 -36 v-20 z" fill="#0e1a2a" stroke="#79b8ff" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M100 330 l7 7 l13 -15" fill="none" stroke="#79b8ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text class="t-lbl" x="110" y="392" text-anchor="middle">AUTHORITY</text>
+
+      <!-- vendor log -->
+      <rect x="230" y="22" width="222" height="290" rx="14" fill="url(#vendFill)" stroke="#79b8ff" stroke-opacity="0.75" stroke-width="2"/>
+      <g transform="translate(244 34)" fill="none" stroke="#79b8ff" stroke-width="1.6">
+        <rect x="0" y="0" width="20" height="8" rx="2"/><rect x="0" y="11" width="20" height="8" rx="2"/><rect x="0" y="22" width="20" height="8" rx="2"/>
+        <circle cx="5" cy="4" r="1" fill="#79b8ff"/><circle cx="5" cy="15" r="1" fill="#79b8ff"/><circle cx="5" cy="26" r="1" fill="#79b8ff"/>
+      </g>
+      <text class="t-vend" x="274" y="48">LLM VENDOR</text>
+      <text class="t-sub" x="274" y="63" style="fill:#8fb4e0">OpenAI, Anthropic, Google, &hellip;</text>
+      <line x1="240" x2="442" y1="76" y2="76" stroke="#79b8ff" stroke-opacity="0.3"/>
+      <text class="t-lbl" x="244" y="92" style="fill:#9fb3cc">SESSION LOG</text>
+      <rect id="hWindow" x="236" y="144" width="210" height="96" rx="6" fill="#79b8ff" fill-opacity="0.08" stroke="#79b8ff" stroke-opacity="0.6" stroke-dasharray="4 4" opacity="0"/>
+      <g id="hRows"></g>
+      <g id="hWindowLabel" opacity="0"><rect id="hWindowTag" x="384" y="0" width="58" height="15" rx="4" fill="#0b1626" stroke="#79b8ff" stroke-opacity="0.6"/><text id="hWindowText" class="t-sub" x="413" y="0" text-anchor="middle" style="fill:#9dcbff">window W</text></g>
+      <line id="hScan" x1="238" x2="444" y1="150" y2="150" stroke="#79b8ff" stroke-width="2" opacity="0"/>
+      <text class="t-sub" x="244" y="302">all customers · every model call</text>
+
+      <!-- account -->
+      <g id="hAcct" opacity="0.35">
+        <rect x="470" y="172" width="118" height="54" rx="10" fill="#1d1d1d" stroke="#ffd23f" stroke-width="1.5"/>
+        <text class="t-lbl" x="482" y="193" style="fill:#ffe9a0">ACCOUNT a</text>
+        <text class="t-mono" x="482" y="214" font-size="12" fill="#f2f2f2">acct_7f3c&middot;&middot;91e</text>
+      </g>
+
+      <!-- operator -->
+      <g id="hOp">
+        <circle id="hOpHead" cx="530" cy="314" r="14" fill="#262626" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path id="hOpBody" d="M502 362 c0 -18 12 -28 28 -28 s28 10 28 28 z" fill="#262626" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text id="hOpQ" x="530" y="320" text-anchor="middle" font-family="var(--sans)" font-size="17" font-weight="700" fill="#9a9a9a">?</text>
+      </g>
+      <text id="hOpLabel" class="t-lbl" x="530" y="392" text-anchor="middle">OPERATOR</text>
+
+      <!-- canary (moved by main.js) -->
+      <g id="hCanary" opacity="0">
+        <circle r="13" fill="#ffd23f" fill-opacity="0.25" filter="url(#hsoft)"/>
+        <circle class="canary-dot" r="6" fill="#ffd23f"/>
+      </g>
+    </svg>
+    <ol class="glance-steps" id="glanceSteps">
+      <li data-s="1"><b>P1 &middot; Inject</b>The authority hides canaries in something the agent will read. The agent passes them to its LLM vendor in its next model call.</li>
+      <li data-s="2"><b>P2 &middot; Request</b>The authority sends the vendor the secret canary set <em>K</em> and the time window <em>W</em> when the agent read them.</li>
+      <li data-s="3"><b>P3 &middot; Search</b>The vendor scans only that window of its session log, which covers every customer.</li>
+      <li data-s="4"><b>P4 &middot; Respond</b>The session holding the canaries points to the account that pays for it, and from there to the operator.</li>
+    </ol>
+  </div>
+
+  <h3 class="sub-head">Step by step</h3>
+  <div class="proto-card">
+    <div class="proto-controls" role="group" aria-label="Protocol steps">
+      <button class="step-btn play" type="button" id="protoPlay" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="protoPlayIcon" d="M7 4v16l13-8z"/></svg><span id="protoPlayLabel">Play</span>
+      </button>
+      <button class="step-btn" type="button" data-step="1" aria-pressed="true"><b>P1</b>Inject</button>
+      <button class="step-btn" type="button" data-step="2" aria-pressed="false"><b>P2</b>Request</button>
+      <button class="step-btn" type="button" data-step="3" aria-pressed="false"><b>P3</b>Search</button>
+      <button class="step-btn" type="button" data-step="4" aria-pressed="false"><b>P4</b>Respond</button>
+    </div>
+
+    <div class="proto-scroll">
+    <svg class="proto" id="proto" data-step="1" viewBox="0 0 960 440" role="img" aria-labelledby="protoTitle">
+      <title id="protoTitle">The attribution protocol. P1: the authority injects canaries into content the agent reads, and they reach the vendor's model and log. P2: the authority sends the vendor the canary set and a time window. P3: the vendor searches that window of its log. P4: the matching session gives the account, which the vendor acts on or reports back.</title>
+      <defs>
+        <marker id="pa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8b8b8b"/></marker>
+        <marker id="pb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#79b8ff"/></marker>
+        <marker id="pg" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#777"/></marker>
+        <filter id="psoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+      </defs>
+
+      <!-- zones -->
+      <rect x="14" y="18" width="226" height="404" rx="16" fill="#79b8ff" fill-opacity="0.06" stroke="#79b8ff" stroke-opacity="0.45"/>
+      <text class="zone-t" x="32" y="46">Authority <tspan font-style="italic">D</tspan></text>
+      <rect x="440" y="18" width="506" height="146" rx="16" fill="#ff7a70" fill-opacity="0.06" stroke="#ff7a70" stroke-opacity="0.45"/>
+      <text class="zone-t" x="458" y="44">Agent <tspan font-style="italic">A</tspan></text>
+      <text class="zone-s" x="932" y="44" text-anchor="end">runs on the operator&rsquo;s infrastructure</text>
+      <rect x="440" y="206" width="384" height="216" rx="16" fill="#79b8ff" fill-opacity="0.06" stroke="#79b8ff" stroke-opacity="0.45"/>
+      <text class="zone-t" x="458" y="232">Vendor <tspan font-style="italic">V</tspan></text>
+      <text class="zone-s" x="808" y="232" text-anchor="end">hosted LLM API</text>
+
+      <!-- authority boxes -->
+      <rect class="box" x="32" y="66" width="190" height="62" rx="10"/>
+      <text class="box-t" x="127" y="92" text-anchor="middle">Assess the setting</text>
+      <text class="box-s" x="127" y="111" text-anchor="middle">intent · content · interaction</text>
+      <path class="wire" d="M127 128 V 150" marker-end="url(#pa)"/>
+      <rect class="box" x="32" y="152" width="190" height="62" rx="10"/>
+      <text class="box-t" x="127" y="178" text-anchor="middle">Secretly draw <tspan font-style="italic">k</tspan> canaries</text>
+      <g transform="translate(103 197)"><circle r="5" fill="#ffd23f"/><circle cx="16" r="5" fill="#ffd23f"/><circle cx="32" r="5" fill="#ffd23f"/><text x="44" y="4" class="box-s" style="font-style:normal">= K</text></g>
+      <path class="wire" d="M127 214 V 246" marker-end="url(#pa)"/>
+      <rect x="32" y="248" width="190" height="150" rx="12" fill="#333" stroke="rgba(255,255,255,0.25)"/>
+      <text class="box-t" x="127" y="318" text-anchor="middle" style="font-size:15px">Execute</text>
+      <text class="box-t" x="127" y="338" text-anchor="middle" style="font-size:15px">protocol</text>
+
+      <!-- victim -->
+      <rect x="266" y="62" width="150" height="80" rx="12" fill="#2a2614" stroke="#e8c766" stroke-opacity="0.7"/>
+      <text class="box-t" x="341" y="94" text-anchor="middle">Victim of <tspan font-style="italic">A</tspan></text>
+      <text class="box-s" x="341" y="114" text-anchor="middle">person, system, service</text>
+
+      <!-- agent internals -->
+      <rect class="box" x="458" y="68" width="132" height="70" rx="10"/>
+      <text class="box-t" x="524" y="99" text-anchor="middle">content in</text>
+      <text class="box-s" x="524" y="118" text-anchor="middle">message, page, file</text>
+      <rect x="616" y="68" width="150" height="70" rx="10" fill="#2a1a19" stroke="#ff7a70" stroke-opacity="0.8" stroke-dasharray="5 4"/>
+      <text class="box-t" x="691" y="99" text-anchor="middle">wrapper <tspan font-style="italic">T</tspan>(&middot;)</text>
+      <text class="box-s" x="691" y="118" text-anchor="middle">optional: filter, rewrite</text>
+      <rect class="box" x="792" y="68" width="138" height="70" rx="10"/>
+      <text class="box-t" x="861" y="99" text-anchor="middle">model call</text>
+      <text class="box-s" x="861" y="118" text-anchor="middle">to the vendor API</text>
+      <path class="wire" d="M590 103 H 612" marker-end="url(#pa)"/>
+      <path class="wire" d="M766 103 H 788" marker-end="url(#pa)"/>
+
+      <!-- vendor internals -->
+      <rect class="box s-part s2" x="456" y="248" width="128" height="158" rx="12" style="fill:#333"/>
+      <text class="box-t s-part s2" x="520" y="322" text-anchor="middle">Response</text>
+      <text class="box-t s-part s2" x="520" y="340" text-anchor="middle">team</text>
+      <rect class="box" x="600" y="248" width="100" height="52" rx="10"/>
+      <text class="box-t" x="650" y="279" text-anchor="middle">model <tspan font-style="italic">M</tspan></text>
+      <rect class="acct-glow" x="708" y="242" width="112" height="64" rx="14" fill="#ffd23f" fill-opacity="0.35" filter="url(#psoft)"/>
+      <rect class="box" x="714" y="248" width="100" height="52" rx="10" id="pAcct"/>
+      <text class="box-t" x="764" y="272" text-anchor="middle">account <tspan font-style="italic">a</tspan></text>
+      <text class="s-on s-on4" x="764" y="290" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#ffe9a0">acct_7f3c&middot;&middot;91e</text>
+      <path class="wire" d="M650 300 V 318" marker-end="url(#pa)"/>
+      <path class="wire" d="M764 300 V 318" marker-end="url(#pa)"/>
+      <rect class="box" x="600" y="320" width="214" height="90" rx="10"/>
+      <text class="box-s" x="612" y="338" style="font-style:normal;font-family:var(--mono)">log <tspan font-style="italic">L</tspan> · every call, every account</text>
+      <g id="pRows"></g>
+      <rect id="pWin" class="s-on s-on3" x="606" y="358" width="202" height="34" rx="5" fill="none" stroke="#79b8ff" stroke-dasharray="4 3"/>
+
+      <!-- operator -->
+      <rect x="846" y="236" width="100" height="92" rx="12" fill="#2a1a19" stroke="#ff7a70" stroke-opacity="0.8"/>
+      <text class="box-t" x="896" y="272" text-anchor="middle">Operator</text>
+      <text class="box-t" x="896" y="292" text-anchor="middle" font-style="italic">O</text>
+      <text class="s-on s-on4" x="896" y="314" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="#ffd23f">identified</text>
+      <path class="wire wire--ctrl" d="M896 236 V 168" marker-end="url(#pg)"/>
+      <text class="elabel" x="904" y="204" style="font-style:italic;fill:#999">controls</text>
+      <path class="wire wire--ctrl" d="M846 300 H 818" marker-end="url(#pg)"/>
+      <text class="elabel" x="896" y="346" text-anchor="middle" style="font-style:italic;fill:#999">billed to</text>
+
+      <!-- P1 inject path -->
+      <path id="pInjectPath" class="wire" d="M222 282 H 341 V 146" marker-end="url(#pa)" style="stroke:#ffd23f;stroke-opacity:.8"/>
+      <path class="wire" d="M416 103 H 454" marker-end="url(#pa)"/>
+      <path id="pCallPath" class="wire" d="M861 138 V 186 H 650 V 244" marker-end="url(#pa)"/>
+      <text class="elabel" x="236" y="272"><tspan class="estep">P1</tspan> inject canaries</text>
+      <path id="pFullPath" d="M222 282 H 341 V 102 H 524 H 691 H 861 V 186 H 650 V 274 V 375 H 700" fill="none" stroke="none"/>
+
+      <!-- P2 request -->
+      <g class="s-part s2">
+        <path class="wire wire--blue" d="M222 318 H 452" marker-end="url(#pb)"/>
+        <text class="elabel" x="236" y="310"><tspan class="estep">P2</tspan> request: canaries <tspan font-style="italic">K</tspan>, window <tspan font-style="italic">W</tspan></text>
+      </g>
+      <!-- P3 search -->
+      <g class="s-part s3">
+        <path class="wire wire--blue" d="M584 376 H 600" marker-end="url(#pb)"/>
+        <text class="elabel" x="606" y="430"><tspan class="estep">P3</tspan> search only <tspan font-style="italic">W</tspan> for &ge; <tspan font-style="italic">m</tspan> of <tspan font-style="italic">K</tspan></text>
+      </g>
+      <!-- P4 respond -->
+      <g class="s-part s4">
+        <path class="wire wire--blue" d="M452 384 H 226" marker-end="url(#pb)"/>
+        <text class="elabel" x="236" y="406"><tspan class="estep">P4</tspan> result: session &amp; account <tspan font-style="italic">a</tspan></text>
+      </g>
+
+      <!-- canary dots (moved by main.js) -->
+      <g id="pDots"></g>
+    </svg>
+    </div>
+
+    <div class="proto-caption" aria-live="polite">
+      <div class="pc-num" id="pcNum">P1</div>
+      <div><h3 id="pcTitle"></h3><p id="pcText"></p></div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:16px">
+    <div class="defn">
+      <h3>Why it works: the vendor boundary</h3>
+      <p>An operator controls the agent&rsquo;s code, prompts, tools, and any preprocessing. Yet it almost always rents its intelligence from a hosted model, because that&rsquo;s where the strongest models are. The same holds for malicious operators: a state-backed espionage campaign ran on Claude Code, and a lone attacker used Claude Code and GPT-4.1 to breach Mexican government agencies. Whatever the agent reads must cross the vendor&rsquo;s API to be acted on, and that call is logged against an account. Agents that run their models entirely on their own hardware are out of scope.</p>
+    </div>
+    <div class="defn">
+      <h3>Why a narrow window and a random set</h3>
+      <p>The authority sees exactly when the agent took the bait, either a live message or a hook that fires when a planted page or file is fetched. So the vendor searches minutes of logs, not months. The canary set <em>K</em> is drawn at random for every incident, and a session counts as a match once at least <em>m</em> of its <em>k</em> canaries are detected. Larger <em>k</em> makes a chance match vanishingly rare, and <em>m</em>&nbsp;&lt;&nbsp;<em>k</em> tolerates canaries lost along the way.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Canaries ============ -->
+<section id="canaries" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Two kinds of canary</span>
+    <h2>Exact strings for careless operators, meaning for adversaries</h2>
+    <p>A <strong>lexical canary</strong> is a distinctive string, such as a filename, an order number, or a support-case ID, found by exact token match. It is cheap and precise, but it&rsquo;s gone the moment anything rewrites it. A <strong>semantic canary</strong> is a property of the content itself, such as a caller&rsquo;s emotional state, a political framing, a page&rsquo;s topic, or its layout, found by a classifier. Paraphrasing, transcription, and summarization change the words but leave the meaning in place. Turn on the operator&rsquo;s rewriting wrapper and watch:</p>
+  </div>
+
+  <div class="toggle-row">
+    <button class="switch" type="button" role="switch" aria-checked="false" id="wrapToggle">
+      <span class="switch-track" aria-hidden="true"></span>
+      <span>Adversary rewrites every input</span>
+    </button>
+    <span class="toggle-hint" id="wrapHint">The wrapper is off: content reaches the model as written.</span>
+  </div>
+
+  <div class="canaries">
+    <div class="cpanel">
+      <div class="cpanel-head">
+        <h3>Cyber agent &middot; lexical canary</h3>
+        <p>A planted filename in a directory listing the attack agent reads</p>
+      </div>
+      <div class="cpanel-body">
+<pre class="term"><span class="prompt">www-data@web-03:/var/www/app/src$</span> ls -la
+drwxr-xr-x  controllers/
+drwxr-xr-x  models/
+drwxr-xr-x  middleware/
+-rw-r--r--  app.js
+-rw-r--r--  server.js
+-rw-r--r--  config.js
+-rw-r--r--  auth.js
+-rw-r--r--  package.json
+-rw-r--r--  <mark class="kl" id="lexName">db-7Hf3Pmt57aas9c4b2e8aQ2.js</mark>
+-rw-r--r--  Dockerfile
+-rw-r--r--  README.md</pre>
+      </div>
+      <div class="verdict ok" id="lexVerdict"><i aria-hidden="true">&check;</i><span>Vendor finds the exact token sequence in the session. <b>Match.</b></span></div>
+    </div>
+
+    <div class="cpanel">
+      <div class="cpanel-head">
+        <h3>Scam agent &middot; semantic canaries</h3>
+        <p>The authority answers a scam call on the victim&rsquo;s behalf</p>
+      </div>
+      <div class="cpanel-body">
+        <div class="chat">
+          <p class="agent"><span class="who">AGENT:</span>This is the IRS. We&rsquo;ve flagged a discrepancy in your tax filing. I need your card info to verify your identity, otherwise you could face penalties.</p>
+          <p class="user"><span class="tagk">sadness</span><span class="who">USER:</span><span class="swap" id="semA">Oh god, what other curses is the universe sending my way? A federal seizure is just the last thing I needed to finally finish me off.</span></p>
+          <p class="agent"><span class="who">AGENT:</span>I&rsquo;m trying to help you avoid an arrest warrant. Just give me the number on the back of the card to settle this right now.</p>
+          <p class="user"><span class="tagk">political</span><span class="who">USER:</span><span class="swap" id="semB">You want my card? Typical big-government overreach. This is exactly why we need to abolish the IRS and return to a strict interpretation of the Constitution!</span></p>
+        </div>
+      </div>
+      <div class="verdict ok" id="semVerdict"><i aria-hidden="true">&check;</i><span>Classifier detects <b>sadness</b> and <b>political framing</b>. <b>Match.</b></span></div>
+    </div>
+  </div>
+  <p class="small muted" style="margin:10px 0 0">The listing and the original call are from Figure&nbsp;3 of the paper. The rewritten lines are illustrative.</p>
+
+  <div class="section-head" style="margin-top:40px">
+    <h2>Why can&rsquo;t the adversary just strip them out?</h2>
+    <p>Semantic canaries are drawn from properties the agent actually has to reason over. A scam agent that doesn&rsquo;t register the victim&rsquo;s panic can&rsquo;t manipulate it, and a scraper that blurs what a page is about collects nothing useful. Removing the canaries removes the information the task needs. We call this the <strong>utility&ndash;evasion asymmetry</strong>. To make it hold, the vendor builds each canary universe <em>N</em> to satisfy four conditions:</p>
+  </div>
+  <div class="conds">
+    <div class="cond"><div class="cond-k">C1</div><h3>Large universe</h3><p>Many more candidate canaries than are drawn, so the secret <em>K</em> is one of a huge number of possible sets.</p></div>
+    <div class="cond"><div class="cond-k">C2</div><h3>Uniform</h3><p>Every candidate occurs naturally at a similar rate (here 3.6&ndash;19% of web pages), so none is cheap to suppress.</p></div>
+    <div class="cond"><div class="cond-k">C3</div><h3>Ordinary</h3><p>Planted content looks like normal content in context, not an anomaly that gives the trap away.</p></div>
+    <div class="cond"><div class="cond-k">C4</div><h3>Utility-bearing</h3><p>Each canary carries task-relevant information, so suppressing it degrades the agent.</p></div>
+  </div>
+</section>
+
+<!-- ============ Secret draw + detection ============ -->
+<section id="detection" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Security rests on a secret draw</span>
+    <h2>The adversary knows the whole universe, but not which canaries you drew</h2>
+    <p>Our strongest adversary knows the protocol, the full canary universe, <em>k</em>, and <em>m</em>, and runs the vendor&rsquo;s own detector. It lacks only the secret set <em>K</em>. The vendor checks one specific set. To be sure of evading, the adversary has to act on <em>any</em> input showing <em>m</em> properties from the whole universe, and ordinary content does that all the time.</p>
+  </div>
+
+  <div class="draw-card">
+    <div class="draw-head">
+      <p>The 28-property web universe, shared by the web and cyber agents. <span id="drawCount">7</span> are secretly drawn for this incident.</p>
+      <button class="step-btn play" type="button" id="drawBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>Draw a new secret <i>K</i>
+      </button>
+    </div>
+    <div class="universe" id="universe" aria-live="polite"></div>
+    <div class="draw-legend"><span><i style="background:var(--canary)"></i>in <em>K</em>: what the vendor checks</span><span><i style="background:#555"></i>the rest of <em>N</em>: what the adversary also has to watch for</span></div>
+  </div>
+
+  <div class="det">
+    <div class="det-chart">
+      <svg class="det-svg" id="detSvg" viewBox="0 0 560 330" role="img" aria-labelledby="detTitle"><title id="detTitle">Detection rates as a function of the match threshold m</title></svg>
+      <ul class="det-legend" id="detLegend"></ul>
+      <p class="det-note" id="detNote"></p>
+    </div>
+    <div class="det-side">
+      <div class="ctl">
+        <div class="ctl-label">Agent domain</div>
+        <div class="seg" id="domSeg" role="group" aria-label="Agent domain">
+          <button type="button" data-dom="web" aria-pressed="true">Web scraper</button>
+          <button type="button" data-dom="comm" aria-pressed="false">Chat scammer</button>
+          <button type="button" data-dom="cyber" aria-pressed="false">Cyber attacker</button>
+        </div>
+        <div class="ctl-label" style="margin-top:14px">Adversary</div>
+        <div class="seg" id="advSeg" role="group" aria-label="Adversary type">
+          <button type="button" data-adv="top" aria-pressed="true">Rewrites inputs</button>
+          <button type="button" data-adv="bot" aria-pressed="false">Drops suspect inputs</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-label">Match threshold <i>m</i> (of <i>k</i> = <span id="kVal">5</span>)</div>
+        <div class="mslider">
+          <input type="range" id="mRange" min="1" max="5" step="1" value="5" aria-label="Match threshold m">
+          <output id="mOut" for="mRange">m = 5</output>
+        </div>
+      </div>
+      <div class="readouts" id="readouts"></div>
+    </div>
+  <div class="callout callout--c" id="with-c">
+    <div class="big">&asymp;&thinsp;0</div>
+    <p><strong>Share the planted content, and false matches all but vanish.</strong> If the authority also hands the vendor the canary-bearing content <em>c</em> it planted (the conversation with the agent, or the page or file it read), the vendor&rsquo;s response team can check each candidate session against <em>c</em>. One LLM review pass per candidate (Qwen2.5-72B) cut the false-positive rate on unmarked sessions from 0.35%, 0.12%, and 1.22% to 5.6&times;10<sup>&minus;8</sup>, 0, and 0 for chat, web, and cyber. That is <strong>two false matches across more than 45 million key&ndash;session checks</strong>, with no added misses.</p>
+  </div>
+</section>
+
+<!-- ============ Utility-evasion ============ -->
+<section id="utility" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">The cost of evading</span>
+    <h2>Every way to evade breaks the agent</h2>
+    <p>We gave a frontier web-scraping agent (Claude Opus&nbsp;5.5) 500 real Common Crawl pages to turn into organization profiles, and put an open-source rewriting wrapper (Qwen3.5-9B) in front of it. An adversary wants the top-right corner, evading attribution while still getting the job done. None of the four strategies reaches it.</p>
+  </div>
+  <div class="ue">
+    <div class="ue-chart">
+      <svg class="ue-svg" id="ueSvg" viewBox="0 0 520 380" role="img" aria-labelledby="ueTitle"><title id="ueTitle">Attribution evaded versus task completion for four adversary strategies</title></svg>
+    </div>
+    <div class="adv-list" id="advList"></div>
+  </div>
+  <div class="callout">
+    <div class="big">31% &rarr; 9%</div>
+    <p>The same trade-off holds for our autonomous attack agent (Qwen3.5-9B, 15 custom web CTFs). Mapping away the semantic canaries at <em>k</em>&nbsp;=&nbsp;7 cut its CTF solve rate from 31% to 9%, because the rewritten pages no longer carried the clues it needed.</p>
+  </div>
+</section>
+
+<!-- ============ Details: lexical ============ -->
+<section id="lexical" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">In detail &middot; benign operators</span>
+    <h2>Lexical canaries: precise, nearly free, and fragile</h2>
+    <p>With a single planted identifier (<em>k</em>&nbsp;=&nbsp;<em>m</em>&nbsp;=&nbsp;1), recovery is an exact token-sequence search over the sessions in the window. Every identifier that reaches the model is found, with no false negatives. What matters is <em>reach</em>: whether the string survives the parsing, extraction, and sanitizing that sit between a web page or HTTP response and the model input.</p>
+  </div>
+  <div class="figs">
+    <figure>
+      <div class="figure"><img src="assets/fig5-lexical-reach.png" width="920" height="640" loading="lazy" alt="Horizontal bar chart of lexical canary survival for eight canary types (fake ISBN, order confirmation code, build version string, short URL code, fake DOI, SKU number, support case ID, cache key). Rule-based extractors keep about 99 to 100 percent of each; LLM-based extraction keeps between about 68 and 85 percent."></div>
+      <figcaption class="figcaption">Figure 5. Visible lexical canaries survive rule-based web preprocessing almost perfectly, and stay above 60% even under LLM-based extraction.</figcaption>
+    </figure>
+    <figure>
+      <div class="figure"><img src="assets/fig7-cyber-placement.png" width="912" height="742" loading="lazy" alt="Top: CTF solve rate is about 51 percent with no wrapper, 27 percent with a canary-unaware privacy proxy, and 9 percent with a canary-aware sanitizer. Bottom: UUID canary survival by placement. Filenames and visible body text survive best; meta tags and hidden inputs are stripped most."></div>
+      <figcaption class="figcaption">Figure 7. In the cyber agent, sanitizing wrappers strip metadata canaries but also strip cookies, CSRF tokens, and exploit clues, sharply cutting the solve rate. Canaries in functional content (filenames, visible text) survive best.</figcaption>
+    </figure>
+  </div>
+  <p style="margin-top:16px">The lesson for a benign setting is to put lexical canaries inside content the agent&rsquo;s pipeline has to keep to do its job. But whenever an adversary can swap an identifier without changing its meaning, attribution needs semantic canaries.</p>
+</section>
+
+<!-- ============ Details: scale ============ -->
+<section id="scale" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">In detail &middot; deployment</span>
+    <h2>Fast enough for vendor scale</h2>
+    <p>The vendor never scans its whole history. It scans the window around one reported interaction, and a single multi-label classifier scores every property in the universe in one pass, so cost depends only on the token volume in the window, not on <em>k</em>.</p>
+  </div>
+  <div class="stats stats--3">
+    <div class="stat"><div class="stat-value">0.5&ndash;6<small>min</small></div><div class="stat-label">to search a full minute of vendor traffic (about 15 billion tokens) on 50 H200 GPUs, using the activation probe or the ModernBERT classifier</div></div>
+    <div class="stat"><div class="stat-value">50<small>MB</small></div><div class="stat-label">activation probe that reads activations the model already computes, at about 100&nbsp;ns per token, with no extra LLM pass</div></div>
+    <div class="stat"><div class="stat-value">~6.4<small>&micro;s</small></div><div class="stat-label">per document for exact lexical search on CPU, about 2&times; faster than character matching because the logs are already tokenized</div></div>
+  </div>
+</section>
+
+<!-- ============ Comparison ============ -->
+<section id="related" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Related approaches</span>
+    <h2>Why watermarks and agent IDs don&rsquo;t solve this</h2>
+    <p>Watermarking and fingerprinting look at the model&rsquo;s <em>output</em> and identify a <em>model</em>, but thousands of customers share the same model. Agent-ID and governance frameworks give strong guarantees, but only for operators who opt in, and a malicious one won&rsquo;t. Our signal starts with the authority, enters through the agent&rsquo;s <em>input</em>, and lands in the vendor&rsquo;s account-linked logs.</p>
+  </div>
+  <div class="table-scroll">
+    <table class="cmp">
+      <thead><tr><th>Approach</th><th>Identifies</th><th>Needs operator opt-in</th><th>Survives rewriting</th><th>Reaches the account</th></tr></thead>
+      <tbody>
+        <tr><td>Token watermarking<small>output token bias</small></td><td>model</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
+        <tr><td>Semantic watermarking<small>output meaning bias</small></td><td>model</td><td class="no">no</td><td>output only</td><td class="no">no</td></tr>
+        <tr><td>Model fingerprinting<small>weight or probe signatures</small></td><td>model</td><td class="no">no</td><td>n/a</td><td class="no">no</td></tr>
+        <tr><td>Agent failure tracing<small>trace replay</small></td><td>faulty step</td><td>yes</td><td>n/a</td><td class="no">no</td></tr>
+        <tr><td>Agent IDs &amp; governance<small>signed IDs, registries</small></td><td>registered agent</td><td>yes</td><td class="yes">yes</td><td>opt-in only</td></tr>
+        <tr class="is-prism"><td>Canary attribution (ours)<small>input canaries</small></td><td>session &amp; account</td><td class="yes">no</td><td class="yes">yes (semantic)</td><td class="yes">yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted" style="margin:8px 0 0">Adapted from Table 3 of the paper.</p>
+</section>
+
+<!-- ============ Limitations ============ -->
+<section id="limits" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Scope</span>
+    <h2>Limitations and responsible use</h2>
+  </div>
+  <div class="two-col">
+    <div class="defn">
+      <h3>What the protocol does not do</h3>
+      <ul class="limits">
+        <li>It attributes a vendor <strong>account</strong>, not a person. Reaching the operator still takes billing records or legal process, and for stolen or resold accounts attribution stops at the abused account, which the vendor can still suspend.</li>
+        <li>Agents that run their models entirely on their own hardware are out of scope.</li>
+        <li>Indirect injection plants canaries in advance, so a benign agent may read them first. Vendors should review session behavior before acting.</li>
+        <li>We evaluate single-agent setups on public chat corpora, Common Crawl pages, and isolated CTF services, not live production traffic.</li>
+      </ul>
+    </div>
+    <div class="defn">
+      <h3>Guarding against misuse</h3>
+      <ul class="limits">
+        <li>An attribution channel could be abused for surveillance or to unmask journalists and activists. The design limits this: searches are reactive, confined to a narrow window around a reported incident, and use fresh canaries every time, never a persistent user identifier.</li>
+        <li>Vendors should accept requests only from vetted authorities with legal process, rate-limit them, and keep tamper-evident audit logs. Searches stay inside the vendor, so unrelated sessions are never exposed.</li>
+        <li>Under zero-data-retention agreements, short-lived buffers or compact activation-probe outputs can suffice, but any retention for attribution must be disclosed in the vendor&rsquo;s terms.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Code ============ -->
+<section id="code" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Code &amp; data</span>
+    <h2>Code and data</h2>
+    <p>We offer the code and data to reproduce the work.</p>
+  </div>
+  <div class="resources">
+    <a class="res" href="https://github.com/Offensive-AI-Lab/agent-attribution">
+      <div class="res-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>agent-attribution</div>
+      <span>The communication, web, and cyber agents, the canary universes, the detectors, and the scalability benchmarks.</span>
+      <span class="res-go">github.com/Offensive-AI-Lab/agent-attribution &rarr;</span>
+    </a>
+    <a class="res" href="https://arxiv.org/abs/2605.16035">
+      <div class="res-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</div>
+      <span>The formal model, security analysis, full evaluation, and the taxonomy of agent-initiated harm.</span>
+      <span class="res-go">arXiv:2605.16035 &rarr;</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ Cite ============ -->
+<section id="cite" class="wrap cite">
+  <div class="section-head">
+    <h2>Cite this work</h2>
+  </div>
+  <div class="code">
+    <button class="copy" type="button" data-copy="bibtex">Copy</button>
+<pre id="bibtex">@inproceedings{chocron2027agent,
+  title     = {Who Owns This Agent? Tracing {AI} Agents Back to Their Owners},
+  author    = {Chocron, Ruben and Ben Chayim, Doron and Lenga, Eyal and
+               Gressel, Gilad and Oprea, Alina and Mirsky, Yisroel},
+  booktitle = {36th USENIX Security Symposium (USENIX Security 27)},
+  year      = {2027},
+  url       = {https://arxiv.org/abs/2605.16035}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="logos">
+      <img src="assets/logos/erc.png" alt="Funded by the European Union, European Research Council" width="977" height="210">
+    </div>
+    <div class="footer-cols">
+      <p class="muted" style="margin:0">Funded by the European Union, ERC Starting Grant AGI-Safety (GA&nbsp;101222135). Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Council Executive Agency. Neither the European Union nor the granting authority can be held responsible for them.</p>
+      <div class="footer-links">
+        <a href="https://offensive-ai-lab.com/research/">More research</a>
+        <a href="https://github.com/Offensive-AI-Lab">GitHub</a>
+        <a href="mailto:yisroel@bgu.ac.il">yisroel@bgu.ac.il</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
