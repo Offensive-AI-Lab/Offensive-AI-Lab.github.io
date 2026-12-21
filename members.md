@@ -6,7 +6,7 @@ profile: false  # the folder default (members/) marks profiles; this page is the
 eyebrow: The team
 description: "Meet the Offensive AI Lab at Ben-Gurion University: PI Dr. Yisroel Mirsky and the PhD, MSc, and research students working on AI security and AI safety."
 lead: "The researchers, students, and alumni of the Offensive AI Research Lab."
-last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via the sitemap)
+last_modified_at: 2026-12-21 # bump when you edit this page (tells Google via the sitemap)
 ---
 
 ## Principal Investigator
@@ -76,47 +76,11 @@ last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via th
   </div>
 
   <div style="flex: 0 0 33.333%; text-align: center;">
-    <a href="{{site.baseurl}}/daniel.ayzenshteyn/">
-      <img width="200" height="auto" src="{{site.baseurl}}/assets/members/daniel.ayzenshteyn.jpg" alt="Photo of Daniel Ayzenshteyn">
-    </a>
-    <p>
-      <a href="{{site.baseurl}}/daniel.ayzenshteyn/" style="text-decoration: none">Daniel Ayzenshteyn [MSc]</a>
-    </p>
-  </div>
-
-  <div style="flex: 0 0 33.333%; text-align: center;">
     <a href="{{site.baseurl}}/roy.weiss/">
       <img width="200" height="auto" src="{{site.baseurl}}/assets/members/roy.weiss.jpeg" alt="Photo of Roy Weiss">
     </a>
     <p>
-      <a href="{{site.baseurl}}/roy.weiss/" style="text-decoration: none">Roy Weiss [MSc]</a>
-    </p>
-  </div>
-
-  <div style="flex: 0 0 33.333%; text-align: center;">
-    <a href="{{site.baseurl}}/shir.bernstein/">
-      <img width="200" height="auto" src="{{site.baseurl}}/assets/members/shir.bernstein.jpg" alt="Photo of Shir Bernstein">
-    </a>
-    <p>
-      <a href="{{site.baseurl}}/shir.bernstein/" style="text-decoration: none">Shir Bernstein [MSc]</a>
-    </p>
-  </div>
-
-  <div style="flex: 0 0 33.333%; text-align: center;">
-    <a href="{{site.baseurl}}/lior.yasur/">
-      <img width="200" height="auto" src="{{site.baseurl}}/assets/members/lior.yasur.jpg" alt="Photo of Lior Yasur">
-    </a>
-    <p>
-      <a href="{{site.baseurl}}/lior.yasur/" style="text-decoration: none">Lior Yasur [MSc]</a>
-    </p>
-  </div>
-
-  <div style="flex: 0 0 33.333%; text-align: center;">
-    <a href="{{site.baseurl}}/ruben.chocron/">
-      <img width="200" height="auto" src="{{site.baseurl}}/assets/members/ruben.chocron.png" alt="Photo of Ruben Chocron">
-    </a>
-    <p>
-      <a href="{{site.baseurl}}/ruben.chocron/" style="text-decoration: none">Ruben Chocron [MSc]</a>
+      <a href="{{site.baseurl}}/roy.weiss/" style="text-decoration: none">Roy Weiss [PhD]</a>
     </p>
   </div>
 
@@ -173,7 +137,7 @@ last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via th
   </div>
 
   <div style="flex: 0 0 33.333%; text-align: center;">
-    <img width="200" height="auto" src="{{site.baseurl}}/assets/members/or.eliav.png" alt="Or Eliav">
+    <img width="200" height="auto" src="{{site.baseurl}}/assets/members/or.eliav.jpg" alt="Or Eliav">
     <p>
       <a style="text-decoration: none">Or Eliav [MSc]</a>
     </p>
@@ -206,14 +170,6 @@ last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via th
     </p>
   </div>
 
-</div>
-
-
-## Research Assistants and Associates
-
-<!-- Research Assistants: same auto-wrapping grid. -->
-<div class="members-grid container" style="display: flex; flex-wrap: wrap; justify-content: center;">
-
   <div style="flex: 0 0 33.333%; text-align: center;">
     <a href="{{site.baseurl}}/fadi.amun/">
       <img width="200" height="auto" src="{{site.baseurl}}/assets/members/fadi.amun.jpg" alt="Photo of Fadi Amun">
@@ -230,6 +186,34 @@ last_modified_at: 2026-10-19 # bump when you edit this page (tells Google via th
 
 <!-- Alumni: same auto-wrapping grid. Newest graduation year first. -->
 <div class="members-grid container" style="display: flex; flex-wrap: wrap; justify-content: center;">
+
+  <div style="flex: 0 0 33.333%; text-align: center;">
+    <img width="200" height="auto" src="{{site.baseurl}}/assets/members/daniel.ayzenshteyn.jpg" alt="Photo of Daniel Ayzenshteyn">
+    <p>
+      <a style="text-decoration: none">Daniel Ayzenshteyn [MSc 2026]</a>
+    </p>
+  </div>
+
+  <div style="flex: 0 0 33.333%; text-align: center;">
+    <img width="200" height="auto" src="{{site.baseurl}}/assets/members/shir.bernstein.jpg" alt="Photo of Shir Bernstein">
+    <p>
+      <a style="text-decoration: none">Shir Bernstein [MSc 2026]</a>
+    </p>
+  </div>
+
+  <div style="flex: 0 0 33.333%; text-align: center;">
+    <img width="200" height="auto" src="{{site.baseurl}}/assets/members/lior.yasur.jpg" alt="Photo of Lior Yasur">
+    <p>
+      <a style="text-decoration: none">Lior Yasur [MSc 2026]</a>
+    </p>
+  </div>
+
+  <div style="flex: 0 0 33.333%; text-align: center;">
+    <img width="200" height="auto" src="{{site.baseurl}}/assets/members/ruben.chocron.png" alt="Photo of Ruben Chocron">
+    <p>
+      <a style="text-decoration: none">Ruben Chocron [MSc 2026]</a>
+    </p>
+  </div>
 
   <div style="flex: 0 0 33.333%; text-align: center;">
     <img width="200" height="auto" src="{{site.baseurl}}/assets/members/eden.luzon.png" alt="Photo of Eden Luzon">
