@@ -1,0 +1,29 @@
+<figure class="tm-fig" id="tmMine" aria-label="Pattern miner: how deception patterns are found automatically">
+  <div class="tm-head">
+    <p class="tm-title">The pattern miner</p>
+    <button type="button" class="tm-btn" id="tmMNext">Mine another</button>
+  </div>
+  <ol class="tm-mine" id="tmMSteps">
+    <li><b>Pick</b><span class="tm-mine-k">a familiar function</span><code></code></li>
+    <li><b>Perturb</b><span class="tm-mine-k">one small edit</span><code></code></li>
+    <li class="is-m"><b>Run it</b><span class="tm-mine-k">the real result</span><code></code></li>
+    <li class="is-l"><b>Ask the LLM</b><span class="tm-mine-k"></span><code></code></li>
+  </ol>
+  <p class="tm-mine-out" id="tmMOut"></p>
+  <p class="tm-note">Real patterns and recorded model answers from our repository. Only successful ones are shown; on GPT-4o, roughly 1 attempt in 12 works.</p>
+</figure>
+
+<figure class="tm-fig" id="tmDisc" aria-label="Chart: number of deception patterns found as the miner keeps running">
+  <div class="tm-bar">
+    <p class="tm-title">Does the supply run out?</p>
+    <div class="tm-seg" role="group" aria-label="Model">
+      <button type="button" data-model="4o" aria-pressed="true">GPT-4o</button>
+      <button type="button" data-model="o3" aria-pressed="false">GPT-o3</button>
+    </div>
+  </div>
+  <p class="tm-read" id="tmDRead" aria-live="off"></p>
+  <div class="tm-plot" id="tmDPlot"></div>
+  <input type="range" class="tm-range" id="tmDRange" aria-label="Mining attempts">
+  <div class="tm-key" id="tmDKey"></div>
+  <figcaption>Drag to run the miner longer. The curve keeps climbing, so there is no short list of patterns to block.</figcaption>
+</figure>

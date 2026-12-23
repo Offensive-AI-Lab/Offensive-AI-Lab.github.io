@@ -1,0 +1,21 @@
+<figure class="tm-fig" id="tmDu" aria-label="Offensive and defensive uses of Familiar Pattern Attacks">
+  <div class="tm-seg" role="group" aria-label="Who is using it">
+    <button type="button" data-side="off" aria-pressed="true">In an attacker's hands</button>
+    <button type="button" data-side="def" aria-pressed="false">In a defender's hands</button>
+  </div>
+  <div class="tm-uses" id="tmDUses"></div>
+</figure>
+
+<figure class="tm-fig" id="tmScrape" aria-label="Demo: a web page that LLM scrapers misread">
+  <div class="tm-bar">
+    <p class="tm-title">Defensive demo: a page that scrapers misread</p>
+    <button type="button" class="tm-switch" id="tmPBug" role="switch" aria-checked="true"><i></i><span>Protect the page</span></button>
+  </div>
+  <div class="tm-scrape">
+    <div class="tm-page is-m"><p class="tm-page-l">What visitors see</p><h4>Trail conditions, week 12</h4><p>The north ridge is open. Expect snow above 1,800 m and carry microspikes.</p></div>
+    <div class="tm-page is-l"><p class="tm-page-l">What the LLM scraper reports</p><h4>Summary</h4><p id="tmPSum"></p></div>
+  </div>
+  <p class="tm-sub tm-gap">How often the LLM summarizes the rendered page correctly</p>
+  <div class="tm-bars" id="tmPBars"></div>
+  <figcaption>The page is illustrative; the pizza is from the paper. We hid irrelevant recipe text behind a deception pattern in the page's JavaScript, so it never renders. Average over GPT-4o, Claude 3.5 and Gemini 2.0.</figcaption>
+</figure>

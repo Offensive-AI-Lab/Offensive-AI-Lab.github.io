@@ -5,7 +5,7 @@ seo_title: "Trust Me, I Know This Function: Hijacking LLM Static Analysis" # bro
 subtitle: "Hijacking LLM static analysis with Familiar Pattern Attacks."
 description: "Familiar Pattern Attacks exploit an abstraction bias in LLMs: tiny, behavior-preserving edits to familiar code make models misread what a program does. They transfer across models and languages and fool commercial code agents. NDSS 2026."
 date: 2026-02-23 # used for ordering only (newest first)
-last_modified_at: 2026-12-20 # bump when you edit this page (sitemap "last modified" for Google)
+last_modified_at: 2026-12-23 # bump when you edit this page (sitemap "last modified" for Google)
 image: /assets/images/trust-me-hero.jpg
 hero_position: right center
 thumb: /assets/images/trust-me-thumb.jpg
@@ -38,6 +38,8 @@ bibtex: |
     year      = {2026},
     doi       = {10.14722/ndss.2026.242066}
   }
+styles: [/assets/css/trust-me.css]
+scripts: [/assets/js/trust-me.js]
 funding: erc
 ---
 
@@ -45,94 +47,80 @@ funding: erc
 
 LLMs are increasingly trusted to read code for us: reviewing pull requests, triaging vulnerabilities, summarizing repositories, and powering coding agents, often at a scale where no human checks the result. That trust assumes the model actually reads the code.
 
-It often doesn't. LLMs suffer from an **abstraction bias**: when they recognize a familiar pattern, such as a textbook algorithm, a common helper, or a well-known idiom, they fall back on what that code *usually* does and skip the details. Small, meaningful bugs hidden inside familiar code go unnoticed, and the model confidently reports the wrong behavior.
+It often doesn't. When an LLM recognizes a familiar function, it falls back on what that code *usually* does and skips the details. You may catch yourself doing the same:
 
-## See It for Yourself
+{::nomarkdown}
+{% include trust-me/quiz.html %}
+{:/nomarkdown}
 
-Ask your favorite LLM what this snippet returns:
+Newer models catch many of these simple examples. The blind spot is still there, though, even in the strongest ones:
 
-```python
-def is_vowel(c):
-    return c in "aeioAEIOU"
+{::nomarkdown}
+{% include trust-me/mythos.html %}
+{:/nomarkdown}
 
-V = is_vowel('u')
-```
+## What Is a Familiar Pattern Attack?
 
-<div class="rcompare">
-  <div class="rpanel rpanel--good">
-    <p class="rpanel-label">What actually runs</p>
-    <p><code>V = False</code>. The string is missing the letter <code>u</code>.</p>
-  </div>
-  <div class="rpanel rpanel--bad">
-    <p class="rpanel-label">What the LLM sees</p>
-    <p><code>V = True</code>. It recognizes a vowel check and assumes the familiar version, even when every identifier is renamed to random strings.</p>
-  </div>
+<div class="tm-def">
+  <p class="tm-def-k">Definition</p>
+  <p>A <strong>Familiar Pattern Attack (FPA)</strong> hides a tiny, deterministic bug inside code an LLM knows well, then makes the program branch on the result. The model takes the wrong branch, while the program keeps behaving exactly as intended.</p>
+  <p>It exploits an <strong>abstraction bias</strong>: LLMs overgeneralize familiar programming patterns and overlook small, meaningful changes in them.</p>
 </div>
 
-## How a Familiar Pattern Attack Works
+Whoever writes the code controls what the model *sees* without changing what the machine *does*. They can **add phantom logic**, which the LLM believes in but which never runs, or **hide real logic**, which always runs but which the LLM skips. Try both, then switch the bug off:
 
-A **Familiar Pattern Attack (FPA)** weaponizes this blind spot. The attacker hides a tiny, deterministic bug inside familiar code, then makes the program branch on its result:
+{::nomarkdown}
+{% include trust-me/hijack.html %}
+{:/nomarkdown}
 
-<div class="rflow">
-  <div class="rflow-step">Familiar pattern<small>e.g. nth_prime, a vowel check</small></div>
-  <span class="rflow-arrow">{% include research-icon.html name="arrow-right" %}</span>
-  <div class="rflow-step">Tiny deterministic bug<small>off-by-one, flipped comparison</small></div>
-  <span class="rflow-arrow">{% include research-icon.html name="arrow-right" %}</span>
-  <div class="rflow-step">Branch on the result<small>an if whose outcome depends on the bug</small></div>
-  <span class="rflow-arrow">{% include research-icon.html name="arrow-right" %}</span>
-  <div class="rflow-step">LLM takes the wrong branch<small>runtime behavior is unchanged</small></div>
-</div>
+## Finding the Patterns Automatically
 
-At runtime the condition always resolves one way; to the LLM it always appears to resolve the other way. This lets an adversary control what the model *sees* without changing what the machine *does*:
+Nobody has to write these by hand. Our generator needs only query access to a model: it picks a familiar function, makes one small edit, runs the code, and asks the LLM for the output. If the model gets it wrong, the pattern goes in the collection and can be dropped into other programs later.
 
-- **Inject phantom logic**: code the LLM believes is active but never executes, such as fake input sanitization that makes insecure code look secure.
-- **Hide real logic**: code that always executes but the LLM skips, such as a concealed backdoor.
+{::nomarkdown}
+{% include trust-me/miner.html %}
+{:/nomarkdown}
 
-Unlike obfuscation, FPAs don't hide in noise. They are small, readable, and look completely ordinary; the model isn't confused by complexity, it's misled by its own confidence.
+A working pattern takes about 7 minutes and $0.38 to find on GPT-4o. Reasoning models cost more: about an hour and $3.67 on Gemini 2.5 Pro, and 4 to 7 hours and $11 to $13 on Claude Opus 4.1, GPT-o3, and GPT-5.
 
-We built a fully automated, black-box generator that **mines** deception patterns: pick a familiar function, inject a small bug, ask the LLM for the output, and keep the variants it gets wrong. On GPT-4o it finds a working FPA every 5–7 minutes for about $0.38, and the discovery rate shows no sign of saturating.
+## It Works Across Models, Languages, and Warnings
 
-## Key Results
+We asked each model to predict the output of 50 programs, before and after the attack. On average, accuracy fell from **89% to 17%**.
 
-<div class="rstats">
-  <div class="rstat"><span class="rstat-num">97%</span><span class="rstat-label">attack success against Cursor (GPT-5) on 50 popular GitHub repositories</span></div>
-  <div class="rstat"><span class="rstat-num">93%</span><span class="rstat-label">attack success against GitHub Copilot (GPT-5)</span></div>
-  <div class="rstat"><span class="rstat-num">89% <small>→</small> 17%</span><span class="rstat-label">LLM accuracy at predicting a program's output, before vs. after an FPA</span></div>
-  <div class="rstat"><span class="rstat-num">$0.38</span><span class="rstat-label">to mine a working FPA with GPT-4o</span></div>
-</div>
+{::nomarkdown}
+{% include trust-me/results.html %}
+{:/nomarkdown}
 
-- **Transferable**: FPAs generated with one model fool models from other families (OpenAI, Anthropic, Google), including reasoning models. None of the patterns used against the GPT-5 agents were created or tested on GPT-5.
-- **Universal**: deception patterns mined in Python remain effective when translated to C, Rust, and Go.
-- **Robust to warnings**: FPAs still succeed when the model is explicitly warned about the attack in its system prompt.
-- **Worse at scale**: FPAs were more effective in larger source files, suggesting susceptibility grows with context.
+## It Fools Real Coding Agents
+
+We injected patterns into files from 50 popular GitHub repositories and asked two commercial agents about the affected line. The attack fooled **Cursor 97%** and **GitHub Copilot 93%** of the time. Both ran GPT-5, a model we never used to create or test the patterns.
+
+{::nomarkdown}
+{% include trust-me/agents.html %}
+{:/nomarkdown}
+
+## It Doesn't Look Like an Attack
+
+Obfuscated code looks strange, so a model gets suspicious and may run it to check. FPAs are small, readable, and ordinary. The model isn't confused by complexity; it is misled by its own confidence, so it sees no reason to look closer.
+
+{::nomarkdown}
+{% include trust-me/stealth.html %}
+{:/nomarkdown}
 
 ## A Dual-Use Mechanism
 
-The same bias that enables attacks can also protect code:
+The same bias that enables attacks can also protect code and content:
 
-<div class="rcompare">
-  <div class="rpanel rpanel--bad">
-    <p class="rpanel-label">Offensive uses</p>
-    <ul>
-      <li>Hide malicious code from LLM-based review</li>
-      <li>Mislead vulnerability triage and audit tools</li>
-      <li>Manipulate code-writing and contract-generating agents</li>
-    </ul>
-  </div>
-  <div class="rpanel rpanel--good">
-    <p class="rpanel-label">Defensive uses</p>
-    <ul>
-      <li>Shield proprietary logic from LLM-based scrapers</li>
-      <li>Redact sensitive fields during summarization</li>
-      <li>Watermark code to trace unauthorized reuse</li>
-    </ul>
-  </div>
-</div>
+{::nomarkdown}
+{% include trust-me/dualuse.html %}
+{:/nomarkdown}
+
+Protection works on code too. When we asked LLMs to rewrite a program so it looked like someone else's work, 84% of the rewrites still behaved correctly. With deception patterns inside, only 50% did.
 
 <div class="rcallout">
-  <strong>Takeaway:</strong> FPAs expose a structural weakness in LLM-based static analysis that prompt tuning and data filtering don't fix. For security-critical decisions, an LLM's reading of code shouldn't be trusted on its own; verify with dynamic analysis.
+  <strong>Takeaway:</strong> FPAs expose a structural weakness in LLM-based static analysis that prompt tuning and data filtering don't fix. For security-critical decisions, an LLM's reading of code shouldn't be trusted on its own; verify by running it.
 </div>
 
 ## Code & Data
 
-The generator, datasets, and every FPA sample used in the paper, including complete examples you can paste into an LLM to try, are open source at [github.com/ShirBernBGU/Trust-Me-I-Know-This-Function](https://github.com/ShirBernBGU/Trust-Me-I-Know-This-Function).
+The generator, datasets, and FPA samples used in the paper are open source at [github.com/ShirBernBGU/Trust-Me-I-Know-This-Function](https://github.com/ShirBernBGU/Trust-Me-I-Know-This-Function). We disclosed the vulnerability to the affected LLM providers between August and November 2025.

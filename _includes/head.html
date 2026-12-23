@@ -10,6 +10,10 @@
   {%- seo -%}
   {%- endif -%}
   <link rel="stylesheet" href="{{ "/assets/css/style.css" | relative_url }}">
+  {%- comment -%} styles: optional list of extra stylesheets for one page {%- endcomment -%}
+  {%- for s in page.styles %}
+  <link rel="stylesheet" href="{{ s | relative_url }}?v={{ site.time | date: "%s" }}">
+  {%- endfor -%}
   {%- comment -%} No feed_meta tag: the site has no posts, so the RSS feed is empty. {%- endcomment -%}
   {%- if jekyll.environment == 'production' and site.google_analytics -%}
     {%- include google-analytics.html -%}

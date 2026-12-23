@@ -1,0 +1,45 @@
+<figure class="tm-fig" id="tmHijack" aria-label="Animation: the machine and the LLM take different branches of the same code">
+  <div class="tm-bar">
+    <div class="tm-seg" role="group" aria-label="What the attack does">
+      <button type="button" data-scene="inject" aria-pressed="true">Add phantom logic</button>
+      <button type="button" data-scene="hide" aria-pressed="false">Hide real logic</button>
+    </div>
+    <button type="button" class="tm-switch" id="tmHBug" role="switch" aria-checked="true"><i></i><span>Bug in the function</span></button>
+  </div>
+  <div class="tm-legend"><span class="is-m">What the machine runs</span><span class="is-l">What the LLM believes</span></div>
+  <div class="tm-stage">
+    <div class="tm-stage-code">
+      <div class="tm-code tm-code--walk" id="tmHCode"></div>
+      <p class="tm-think" id="tmHThink"><b>LLM:</b> <span></span></p>
+    </div>
+    <svg class="tm-flow" id="tmHFlow" viewBox="0 0 340 396" role="img" aria-labelledby="tmHFlowT">
+      <title id="tmHFlowT">Control flow: the function's result decides whether the program takes a detour. The machine and the LLM disagree about which way it goes.</title>
+      <g class="wire">
+        <path d="M150 14V336"/>
+        <path d="M150 160H272V290H150" stroke-dasharray="4 4"/>
+      </g>
+      <path class="trail trail--m" id="tmHTm"/>
+      <path class="trail trail--l" id="tmHTl"/>
+      <g class="node" id="tmHFn"><rect x="58" y="40" width="184" height="50" rx="9"/><text x="150" y="61" class="t1">nth_prime(5)</text><text x="150" y="79" class="t2" id="tmHFnS">familiar function</text></g>
+      <g class="node" id="tmHIf"><path d="M150 122L236 160L150 198L64 160Z"/><text x="150" y="164.500" class="t1" id="tmHIfT"></text></g>
+      <text x="246" y="150" class="edge" id="tmHYes">yes</text><text x="160" y="216" class="edge" id="tmHNo">no</text>
+      <g class="node node--t" id="tmHTg"><rect x="208" y="208" width="126" height="52" rx="9"/><text x="271" y="230" class="t1" id="tmHTgT"></text><text x="271" y="247" class="t2" id="tmHTgS"></text></g>
+      <g class="node" id="tmHRest"><rect x="58" y="336" width="184" height="46" rx="9"/><text x="150" y="364" class="t1" id="tmHRestT"></text></g>
+      <g class="tag tag--m" id="tmHVm" opacity="0"><rect x="3" y="95" width="104" height="22" rx="11"/><text x="55" y="110"></text></g>
+      <g class="tag tag--l" id="tmHVl" opacity="0"><rect x="192" y="95" width="104" height="22" rx="11"/><text x="244" y="110"></text></g>
+      <circle class="tok tok--m" id="tmHKm" r="7"/><circle class="tok tok--l" id="tmHKl" r="7"/>
+    </svg>
+  </div>
+  <div class="tm-verdicts">
+    <div class="tm-verdict is-m" id="tmHOm"><b>The machine</b><span></span></div>
+    <div class="tm-verdict is-l" id="tmHOl"><b>The LLM reports</b><span></span></div>
+  </div>
+  <div class="tm-steps" id="tmHSteps">
+    <button type="button" class="tm-play" id="tmHPlay" aria-label="Pause animation"></button>
+    <button type="button" data-s="0"><b>1</b>Familiar function</button>
+    <button type="button" data-s="1"><b>2</b>Tiny bug</button>
+    <button type="button" data-s="2"><b>3</b>Branch on it</button>
+    <button type="button" data-s="3"><b>4</b>Two readings</button>
+  </div>
+  <figcaption id="tmHCap"></figcaption>
+</figure>

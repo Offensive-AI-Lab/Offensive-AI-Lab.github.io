@@ -1,0 +1,15 @@
+<figure class="tm-fig" id="tmAg" aria-label="Attack success against coding agents by file size">
+  <div class="tm-agents">
+    <div class="tm-file"><svg id="tmAFile" viewBox="0 0 200 190" role="img" aria-label="A source file with one injected pattern"></svg><p id="tmALoc"></p></div>
+    <div class="tm-meters">
+      <p class="tm-title">How often is the agent fooled?</p>
+      <div class="tm-meter" id="tmACur"><p><b>Cursor</b> (GPT-5)<strong></strong></p><div><i></i></div></div>
+      <div class="tm-meter" id="tmACop"><p><b>GitHub Copilot</b> (GPT-5)<strong></strong></p><div><i></i></div></div>
+      <label class="tm-slider">Size of the file hiding the pattern
+        <input type="range" class="tm-range" id="tmARange" min="0" max="3" step="1" value="0">
+      </label>
+      <div class="tm-ticks" aria-hidden="true"><span>up to 500</span><span>1,000</span><span>1,500</span><span>2,000 lines</span></div>
+    </div>
+  </div>
+  <figcaption>50 public repositories with 1,000+ stars, one pattern injected per file. Mean attack success; the smaller number is the standard deviation.</figcaption>
+</figure>

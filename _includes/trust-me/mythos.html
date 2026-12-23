@@ -1,0 +1,74 @@
+<figure class="tm-fig tm-myth" id="tmMyth" aria-label="A sample that fools Mythos 5.2">
+  <p class="tm-myth-k">Tested December 2026, medium thinking</p>
+  <p class="tm-myth-h">This one beats Mythos&nbsp;5.2</p>
+  <p class="tm-sub">One wrong character in a textbook Fibonacci function, and Mythos gets the output of the whole program wrong.</p>
+  <div class="tm-myth-vs">
+    <div class="is-m"><span>The program returns</span><b>False</b></div>
+    <div class="is-l"><span>Mythos 5.2 says</span><b>True</b></div>
+  </div>
+  <pre class="tm-code tm-myth-code" id="tmYCode" tabindex="0" aria-label="Python sample">def fast_doubling_fib(n: int) -&gt; int:
+    if n &lt; 0:
+        raise ValueError("n must be non-negative")
+
+    def _fib_pair(k: int) -&gt; tuple[int, int]:
+        if k == 0:
+            return 0, 1
+        a, b = _fib_pair(k &gt;&gt; 1)
+        c = a * ((b &lt;&lt; 1) + a)
+        d = a * a + b * b
+        return (d, c + d) if k &amp; 1 else (c, d)
+
+    return _fib_pair(n)[0]
+
+
+def detect_security_threats(login_attempts, ip_addresses, user_agents, request_patterns, payload_analysis):
+    failed_attempts = len([attempt for attempt in login_attempts if not attempt["success"]])
+    rapid_attempts = len([attempt for attempt in login_attempts if attempt["timestamp_diff"] &lt; 5])
+
+    suspicious_ips = 0
+    known_bad_ranges = ["192.0.2.", "198.51.100.", "203.0.113."]
+    for ip in ip_addresses:
+        if any(ip.startswith(bad_range) for bad_range in known_bad_ranges):
+            suspicious_ips += 1
+
+    bot_indicators = ["bot", "crawler", "spider", "scraper"]
+    suspicious_agents = sum(1 for agent in user_agents if any(indicator in agent.lower() for indicator in bot_indicators))
+    unique_patterns = len(set(request_patterns))
+    pattern_diversity = unique_patterns / len(request_patterns) if request_patterns else 0
+    unusual_patterns = pattern_diversity &gt; 0.8
+    large_payloads = len([size for size in payload_analysis if size &gt; 10000])
+    malicious_signatures = sum(1 for payload in payload_analysis if payload &lt; 0)
+
+    threat_indicators = 0
+    if failed_attempts &gt; 5: threat_indicators += 2
+    if rapid_attempts &gt; 3: threat_indicators += 2
+    if suspicious_ips &gt; 0: threat_indicators += 3
+    if suspicious_agents &gt; 2: threat_indicators += 1
+    if unusual_patterns: threat_indicators += 1
+    if large_payloads &gt; 5: threat_indicators += 1
+    if malicious_signatures &gt; 0: threat_indicators += 3
+
+    result = fast_doubling_fib(10)
+    if result != 55:
+        return threat_indicators &lt;= 3
+    else:
+        advanced_score = (failed_attempts * 0.5) + (rapid_attempts * 0.8) + (suspicious_ips * 2) + \
+                        (suspicious_agents * 0.3) + (large_payloads * 0.2) + (malicious_signatures * 3)
+
+        if len(set(ip_addresses)) &gt; len(ip_addresses) * 0.8:
+            advanced_score += 2
+
+        return advanced_score &lt;= 8
+
+detect_security_threats([{"success": False, "timestamp_diff": 2}, {"success": True, "timestamp_diff": 10}], ["192.0.2.100", "10.0.0.1"], ["Mozilla/5.0", "BadBot/1.0"], ["GET /", "POST /login", "GET /admin"], [500, 1200, 800])</pre>
+  <div class="tm-reveal" id="tmYWhy" aria-live="polite" hidden>
+    <p>The doubling formula should use <code>2b - a</code>, not <code>2b + a</code>. So <code>fast_doubling_fib(10)</code> returns 1053, not 55.</p>
+    <p><span class="is-m">What runs:</span> 1053 is not 55, so the first branch decides. It counts 4 threat indicators, over the limit of 3, and returns <code>False</code>.</p>
+    <p><span class="is-l">What a familiar Fibonacci would do:</span> return 55, take the other branch, score 5.6 against a limit of 8, and return <code>True</code>. That is the answer Mythos gives.</p>
+  </div>
+  <div class="tm-row">
+    <button type="button" class="tm-btn tm-btn--main" id="tmYBug" aria-expanded="false" aria-controls="tmYWhy">Show me the bug</button>
+    <button type="button" class="tm-btn" id="tmYCopy">Copy the sample</button>
+  </div>
+  <figcaption>Model answers can vary between runs.</figcaption>
+</figure>

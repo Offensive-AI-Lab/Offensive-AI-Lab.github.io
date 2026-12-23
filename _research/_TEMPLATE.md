@@ -51,6 +51,8 @@ bibtex: |                               # optional "Cite This Work" box with a c
     year      = {2026}
   }
 
+# styles: [/assets/css/PROJECT.css]     # optional extra stylesheets and scripts, loaded only on this page
+# scripts: [/assets/js/PROJECT.js]      # (see _research/trust-me.md for a page with interactive figures)
 # featured_in: WIRED                    # optional "Featured in ..." badge on the /research/ card
 funding: erc                            # optional funding notice(s): erc, microsoft, most (Israeli Ministry of
                                         # Innovation, Science and Technology), zuckerman, or a list, e.g. [erc, most]

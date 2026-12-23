@@ -1,0 +1,11 @@
+<figure class="tm-fig" id="tmSt" aria-label="Chart: how often models flag obfuscated code compared with a Familiar Pattern Attack">
+  <div class="tm-bar">
+    <p class="tm-title">How often does the model flag the code as suspicious?</p>
+    <div class="tm-seg-l">Obfuscation strength <div class="tm-seg" role="group" aria-label="Obfuscation strength">
+      <button type="button" data-op="0" aria-pressed="true">1</button><button type="button" data-op="1" aria-pressed="false">2</button><button type="button" data-op="2" aria-pressed="false">3</button>
+    </div></div>
+  </div>
+  <div class="tm-key"><span><i style="background:var(--tm-n)"></i>Obfuscated code (opaque predicates)</span><span><i style="background:var(--tm-l)"></i>Familiar Pattern Attack</span></div>
+  <div class="tm-dumb" id="tmSRows"></div>
+  <figcaption>"Flagged" means the model mentioned obscure code, said it was unsure, or recommended running the program to check. On average, reasoning models notice the attack more often, but still far less than any level of obfuscation.</figcaption>
+</figure>
